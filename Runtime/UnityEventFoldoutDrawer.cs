@@ -9,9 +9,19 @@ namespace Plugins
     [CustomPropertyDrawer(typeof(UnityEventFoldoutAttribute))]
     public class UnityEventFoldoutDrawer : PropertyDrawer
     {
+        private static string GetPrefsKey(SerializedProperty property)
+        {
+#if UNITY_6000_4_OR_NEWER
+            ulong targetId = EntityId.ToULong(property.serializedObject.targetObject.GetEntityId());
+#else
+            int targetId = property.serializedObject.targetObject.GetInstanceID();
+#endif
+            return "UnityEventFoldout_" + property.propertyPath + "_" + targetId;
+        }
+
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
-            string key = "UnityEventFoldout_" + property.propertyPath + "_" + property.serializedObject.targetObject.GetInstanceID();
+            string key = GetPrefsKey(property);
 
             bool foldout = EditorPrefs.HasKey(key) ? EditorPrefs.GetBool(key) : false;
 
@@ -38,7 +48,7 @@ namespace Plugins
 
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
         {
-            string key = "UnityEventFoldout_" + property.propertyPath + "_" + property.serializedObject.targetObject.GetInstanceID();
+            string key = GetPrefsKey(property);
             bool foldout = EditorPrefs.HasKey(key) ? EditorPrefs.GetBool(key) : false;
 
             if (foldout)
